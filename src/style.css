@@ -190,8 +190,8 @@ body.locked { overflow: hidden; }
   animation: fade .25s ease both;
 }
 .viewer[hidden], .viewer [hidden] { display: none; }
-.viewer-stage { position: absolute; inset: 0; display: grid; place-items: center; padding: clamp(12px, 5vw, 72px); touch-action: pan-y; }
-.viewer-stage img, .viewer-stage video { max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity .25s ease; }
+.viewer-stage { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: clamp(12px, 5vw, 72px); touch-action: pan-y; }
+.viewer-stage img, .viewer-stage video { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity .25s ease; }
 .viewer-stage img.swap { opacity: .2; }
 .viewer-btn {
   position: absolute; background: none; border: 0; cursor: pointer;
