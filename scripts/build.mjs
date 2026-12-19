@@ -105,6 +105,7 @@ html = html
   .replace('{{data}}', JSON.stringify(data).replace(/</g, '\\u003c'));
 fs.writeFileSync(path.join(dist, 'index.html'), html);
 for (const f of ['style.css', 'app.js']) fs.copyFileSync(path.join(root, 'src', f), path.join(dist, f));
+for (const f of ['lenis.min.js', 'lenis.css']) fs.copyFileSync(path.join(root, 'node_modules', 'lenis', 'dist', f), path.join(dist, f));
 fs.writeFileSync(path.join(dist, '.nojekyll'), '');
 fs.writeFileSync(path.join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 

@@ -6,19 +6,36 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#E9EBE6">
 <title>{{title}}</title>
+<script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lenis.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="hero" id="top">
-  <figure class="hero-media" id="hero-media"></figure>
-  <div class="hero-text">
-    <h1>{{title}}</h1>
-    <p>{{subtitle}}</p>
+<!-- Scroll moment: a small window onto the first piece opens until it fills the screen. -->
+<section class="stage intro" id="top" aria-labelledby="site-title">
+  <div class="stage-pin">
+    <figure class="intro-window" id="intro-window" aria-hidden="true"></figure>
+    <div class="intro-title" id="intro-title">
+      <h1 id="site-title">{{title}}</h1>
+      <p>{{subtitle}}</p>
+    </div>
+    <p class="intro-caption" id="intro-caption"></p>
+    <p class="intro-cue" id="intro-cue" aria-hidden="true">Scroll</p>
   </div>
-</header>
+</section>
+
+<section class="stage reel" id="reel" aria-labelledby="reel-title" hidden>
+  <div class="stage-pin reel-pin">
+    <div class="reel-intro">
+      <h2 id="reel-title">The collections</h2>
+      <p class="reel-count" aria-hidden="true"><span id="reel-now">1</span> of <span id="reel-total"></span><span class="bar"><span id="reel-bar"></span></span></p>
+    </div>
+    <ol class="reel-track" id="reel-track"></ol>
+  </div>
+</section>
 
 <nav class="index" id="index" aria-label="Collections"></nav>
 
@@ -26,7 +43,7 @@
 
 <footer class="foot">
   <p id="foot-text"></p>
-  <a href="#top">Back to top</a>
+  <a href="#top" data-glide>Back to top</a>
 </footer>
 
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
@@ -38,6 +55,7 @@
 </div>
 
 <script id="data" type="application/json">{{data}}</script>
+<script src="lenis.min.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>
