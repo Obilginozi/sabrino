@@ -1,26 +1,25 @@
 # Catalogue site
 
-A quiet, fast gallery for showing a furniture catalogue. No brand names: only the images.
+A quiet, fast gallery for showing a furniture catalogue. No brand names: only the pieces.
 
-## Adding images
+## Updating the images
 
-Put photos (`jpg`, `png`, `webp`, `tif`) or PDF catalogues into `catalog/`.
+The originals stay outside the repository. `collections.json` maps their folders to
+named collections in categories, and names the intro image and any file to leave out
+(for example a render with a logo on it).
 
-- Each sub-folder becomes a collection: `catalog/01 Living/`, `catalog/02 Dining/` …
-  The leading number sets the order and is not shown.
-- PDFs are split into one image per page.
-- File names are never shown; images are renamed and their metadata (EXIF, GPS) is removed.
+```bash
+npm install
+node scripts/import.mjs /path/to/catalogue   # writes media/ (optimised webp, short films)
+npm run build && npm run serve               # preview at http://localhost:3000
+```
 
-Push to `main` and GitHub Actions rebuilds and publishes the site.
+Commit `media/` and push to `main`: GitHub Actions builds and publishes the site.
+
+- Images are re-encoded as webp at 480, 1080 and 1920 px; file names and metadata (EXIF, GPS) are dropped.
+- A collection with `"video"` gets a 30-second muted loop and eight still frames from it.
+- Rooms come first in each collection, pieces on a white ground after them.
 
 ## Title
 
 Edit `site.json` to change the heading and the line under it.
-
-## Local preview
-
-```bash
-npm install
-npm run build
-npm run serve
-```

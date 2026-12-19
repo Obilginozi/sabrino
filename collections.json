@@ -1,0 +1,256 @@
+{
+  "hero": "Snow Corner /Snow Corner Set_Render(3).JPG",
+  "exclude": [
+    "Snow Corner /Snow Corner Set_Render(1).JPG"
+  ],
+  "categories": [
+    {
+      "name": "Sofa sets",
+      "collections": [
+        {
+          "name": "Snow",
+          "folders": [
+            "Snow Sofa Set (4+3+1) "
+          ],
+          "cover": "Snow Sofa Set (4+3+1) /Snow 3 Seater(14).jpg"
+        },
+        {
+          "name": "Crown",
+          "folders": [
+            "Crown Sofa Set"
+          ],
+          "cover": "Crown Sofa Set/3 Seater_Crown.jpg"
+        },
+        {
+          "name": "Terra",
+          "folders": [
+            "Terra Sofa Set "
+          ],
+          "cover": "Terra Sofa Set /TERRA 4+3+1.jpg"
+        },
+        {
+          "name": "Cunda",
+          "folders": [
+            "Cunda Sofa Set"
+          ],
+          "cover": "Cunda Sofa Set/3 Seater_Cunda(3).jpg"
+        },
+        {
+          "name": "Moss",
+          "folders": [
+            "Moss Sofa Set "
+          ],
+          "cover": "Moss Sofa Set /Moss 3+3+1 (1).jpg"
+        },
+        {
+          "name": "Nevada",
+          "folders": [
+            "Nevada Sofa Set"
+          ],
+          "cover": "Nevada Sofa Set/3 Seater_Nevada.jpg"
+        },
+        {
+          "name": "New Nevada",
+          "folders": [
+            "New Nevada Sofa Set "
+          ],
+          "cover": "New Nevada Sofa Set /New Nevada 3+1.jpg"
+        },
+        {
+          "name": "Long",
+          "folders": [
+            "Long Sofa Set_Render",
+            "Long Sofa Set_New Combination ",
+            "Long Sofa Set_Old Combination"
+          ],
+          "cover": "Long Sofa Set_Render/aci1-cap.png"
+        },
+        {
+          "name": "New Long",
+          "folders": [
+            "New Long Sofa Set "
+          ]
+        },
+        {
+          "name": "Star",
+          "folders": [
+            "Star Sofa Set (Sandıklı) "
+          ],
+          "cover": "Star Sofa Set (Sandıklı) /_DSC1171.jpg"
+        },
+        {
+          "name": "Kent",
+          "folders": [
+            "Kent Sofa Set "
+          ],
+          "cover": "Kent Sofa Set /img-691 kopya.jpg"
+        },
+        {
+          "name": "Infinity",
+          "folders": [
+            "Infinity 4 Seater"
+          ]
+        },
+        {
+          "name": "Elegant",
+          "folders": [
+            "Elegant Sofa Set "
+          ],
+          "video": "Elegant Sofa Set /elegant logosuz.mp4"
+        },
+        {
+          "name": "Noble",
+          "folders": [
+            "Noble Sofa Set "
+          ],
+          "video": "Noble Sofa Set /logosuz noble.mp4"
+        }
+      ]
+    },
+    {
+      "name": "Corner sets",
+      "collections": [
+        {
+          "name": "Snow Corner",
+          "folders": [
+            "Snow Corner "
+          ],
+          "cover": "Snow Corner /Snow Corner Set_Render(11).JPG"
+        },
+        {
+          "name": "Elegant Corner",
+          "folders": [
+            "Elegant Corner "
+          ],
+          "cover": "Elegant Corner /elegant-render (1).jpg"
+        },
+        {
+          "name": "New Tudor Corner",
+          "folders": [
+            "New Tudor Corner_Render ",
+            "New Tudor Corner"
+          ],
+          "cover": "New Tudor Corner_Render /New Tudor Corner Set.jpg"
+        },
+        {
+          "name": "Genova Corner",
+          "folders": [
+            "Genova Corner "
+          ],
+          "cover": "Genova Corner /Genova Corner Set.(1).jpg"
+        },
+        {
+          "name": "Infinity Corner",
+          "folders": [
+            "Infinity Edition Corner"
+          ],
+          "cover": "Infinity Edition Corner/Infinity Corner(2).jpg"
+        },
+        {
+          "name": "Moss Corner",
+          "folders": [
+            "Moss Corner "
+          ],
+          "cover": "Moss Corner /Moss Corner Set(8).jpg"
+        },
+        {
+          "name": "Star Corner",
+          "folders": [
+            "Star Köşe (Sandıklı) "
+          ],
+          "cover": "Star Köşe (Sandıklı) /_DSC2883.jpg"
+        },
+        {
+          "name": "Dream Corner",
+          "folders": [
+            "Dream Corner"
+          ],
+          "cover": "Dream Corner/Dream Corner(7).jpg"
+        },
+        {
+          "name": "Noble Corner",
+          "folders": [
+            "Noble Corner "
+          ],
+          "video": "Noble Corner /noble logosuz.mp4"
+        },
+        {
+          "name": "Vista Corner",
+          "folders": [
+            "Vista Corner "
+          ],
+          "video": "Vista Corner /vista köşe logosuz.mp4"
+        }
+      ]
+    },
+    {
+      "name": "Armchairs",
+      "collections": [
+        {
+          "name": "Mostar",
+          "folders": [
+            "Mostar Armchair"
+          ],
+          "cover": "Mostar Armchair/Mostar Armchair(1).jpg"
+        },
+        {
+          "name": "Luna",
+          "folders": [
+            "Luna Armchair"
+          ]
+        },
+        {
+          "name": "Vera",
+          "folders": [
+            "Vera Armchair "
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dining & living",
+      "collections": [
+        {
+          "name": "Cunda Dining",
+          "folders": [
+            "Cunda Dining Room"
+          ],
+          "cover": "Cunda Dining Room/Dining Room_Cunda(1).jpg"
+        },
+        {
+          "name": "New Cunda Dining",
+          "folders": [
+            "New Cunda Dining Room "
+          ],
+          "cover": "New Cunda Dining Room /_DSC5822 kopya.jpeg"
+        },
+        {
+          "name": "Moss Dining",
+          "folders": [
+            "Moss Dining Room "
+          ],
+          "cover": "Moss Dining Room /Moss Dining Room(1).jpg"
+        },
+        {
+          "name": "New Moss Dining",
+          "folders": [
+            "New Moss Dining Room "
+          ],
+          "cover": "New Moss Dining Room /_DSC6903.jpg"
+        }
+      ]
+    },
+    {
+      "name": "Bedroom",
+      "collections": [
+        {
+          "name": "Sevilla",
+          "folders": [
+            "Sevilla Bedroom Set"
+          ],
+          "cover": "Sevilla Bedroom Set/Bedroom Set_Sevilla(4).jpg"
+        }
+      ]
+    }
+  ]
+}

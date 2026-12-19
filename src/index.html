@@ -14,40 +14,37 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- Scroll moment: a small window onto the first piece opens until it fills the screen. -->
-<section class="stage intro" id="top" aria-labelledby="site-title">
-  <div class="stage-pin">
-    <figure class="intro-window" id="intro-window" aria-hidden="true"></figure>
-    <div class="intro-title" id="intro-title">
-      <h1 id="site-title">{{title}}</h1>
-      <p>{{subtitle}}</p>
+<header class="bar" id="bar">
+  <a class="bar-mark" href="#/" id="bar-mark">{{title}}</a>
+  <nav class="bar-nav" id="bar-nav" aria-label="Categories"></nav>
+  <a class="bar-back" href="#/" id="bar-back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>All collections</a>
+</header>
+
+<div id="home">
+  <!-- Scroll moment: a small window onto one room opens until it fills the screen. -->
+  <section class="stage intro" id="top" aria-labelledby="site-title">
+    <div class="stage-pin">
+      <figure class="intro-window" id="intro-window" aria-hidden="true"></figure>
+      <div class="intro-title" id="intro-title">
+        <h1 id="site-title">{{title}}</h1>
+        <p>{{subtitle}}</p>
+      </div>
+      <p class="intro-caption" id="intro-caption"></p>
+      <p class="intro-cue" id="intro-cue" aria-hidden="true">Scroll</p>
     </div>
-    <p class="intro-caption" id="intro-caption"></p>
-    <p class="intro-cue" id="intro-cue" aria-hidden="true">Scroll</p>
-  </div>
-</section>
+  </section>
+  <main class="overview" id="overview"></main>
+</div>
 
-<section class="stage reel" id="reel" aria-labelledby="reel-title" hidden>
-  <div class="stage-pin reel-pin">
-    <div class="reel-intro">
-      <h2 id="reel-title">The collections</h2>
-      <p class="reel-count" aria-hidden="true"><span id="reel-now">1</span> of <span id="reel-total"></span><span class="bar"><span id="reel-bar"></span></span></p>
-    </div>
-    <ol class="reel-track" id="reel-track"></ol>
-  </div>
-</section>
-
-<nav class="index" id="index" aria-label="Collections"></nav>
-
-<main id="collections"></main>
+<main class="detail" id="detail" hidden></main>
 
 <footer class="foot">
   <p id="foot-text"></p>
-  <a href="#top" data-glide>Back to top</a>
+  <a href="#/" id="foot-top">Back to top</a>
 </footer>
 
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
-  <div class="viewer-stage" id="viewer-stage"><img id="viewer-img" alt=""></div>
+  <div class="viewer-stage" id="viewer-stage"><img id="viewer-img" alt=""><video id="viewer-video" playsinline muted loop controls hidden></video></div>
   <button class="viewer-btn viewer-close" id="viewer-close" aria-label="Close">Close</button>
   <button class="viewer-btn viewer-prev" id="viewer-prev" aria-label="Previous image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <button class="viewer-btn viewer-next" id="viewer-next" aria-label="Next image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>

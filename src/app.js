@@ -1,11 +1,28 @@
 (() => {
-  const { site, collections } = JSON.parse(document.getElementById('data').textContent);
-  const all = collections.flatMap((c) => c.items);
+  const { site, hero: heroId, categories } = JSON.parse(document.getElementById('data').textContent);
   const $ = (id) => document.getElementById(id);
+  const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  // Flatten: every collection knows its category and position.
+  const collections = [];
+  categories.forEach((cat) => {
+    cat.slug = slugify(cat.name);
+    cat.collections.forEach((c) => {
+      c.slug = slugify(c.name);
+      c.category = cat;
+      c.cover = c.items.find((it) => it.id === c.cover) ?? c.items.find((it) => !it.cut) ?? c.items[0];
+      // The film, when there is one, leads the gallery.
+      c.list = (c.video ? [{ ...c.video, id: c.video.poster, film: true }] : []).concat(c.items);
+      collections.push(c);
+    });
+  });
+  const bySlug = new Map(collections.map((c) => [c.slug, c]));
+  const allItems = collections.flatMap((c) => c.items);
+  const total = allItems.length;
 
   const srcset = (it) => it.sizes.map((w) => `img/${it.id}-${w}.webp ${w}w`).join(', ');
   const src = (it, w) => `img/${it.id}-${it.sizes.find((s) => s >= w) ?? it.sizes.at(-1)}.webp`;
-  const slug = (s, i) => `c${i + 1}-` + s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
   // ---- Scroll engine: one rAF loop; Lenis advances first, then each stage reads its progress.
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -19,6 +36,7 @@
   const drive = (section, render) => {
     let last = -1;
     subs.add(() => {
+      if (section.offsetParent === null) return;
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight;
       if (rect.bottom < 0 || rect.top > vh) return;
@@ -30,33 +48,28 @@
   };
   const loop = (t) => { lenis?.raf(t); subs.forEach((fn) => fn(t)); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
-  const glide = (target) => {
-    const el = document.querySelector(target);
-    if (!el) return;
-    if (lenis) lenis.scrollTo(el, { duration: 1.6 }); else el.scrollIntoView();
+  const scrollToEl = (el, immediate = false) => {
+    const y = el.getBoundingClientRect().top + window.scrollY - $('bar').offsetHeight - 24;
+    if (lenis) lenis.scrollTo(y, immediate ? { immediate: true, force: true } : { duration: 1.4 });
+    else window.scrollTo({ top: y, behavior: immediate ? 'auto' : 'smooth' });
   };
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a || a.hash.length < 2) return;
-    e.preventDefault();
-    glide(a.hash);
-  });
+  const scrollTop = () => (lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : window.scrollTo(0, 0));
 
-  // ---- Intro: the widest landscape image of the first collection.
+  // ---- Intro: a window onto one room opens until it fills the screen.
   // 0.00–0.08  hold: a small window on the paper, title in ink around it
   // 0.04–0.62  the window opens to full bleed while the picture settles from 1.35 to 1
   // 0.10–0.38  the title drifts up and fades
   // 0.62–0.82  the caption arrives over the full picture
   const BEATS = { open: [0.04, 0.62], title: [0.1, 0.38], caption: [0.62, 0.82] };
   const intro = $('top');
-  const win = $('intro-window');
-  if (all.length) {
-    const pool = collections[0].items;
-    const hero = pool.reduce((a, b) => (b.w / b.h > a.w / a.h && b.w >= 1400 ? b : a), pool[0]);
+  const hero = allItems.find((it) => it.id === heroId)
+    ?? allItems.filter((it) => !it.cut).reduce((a, b) => (b.w / b.h > a.w / a.h ? b : a), allItems[0]);
+  if (hero) {
+    const win = $('intro-window');
     const img = new Image();
     img.srcset = srcset(hero);
     img.sizes = '100vw';
-    img.src = src(hero, 2200);
+    img.src = src(hero, 1920);
     img.alt = '';
     img.fetchPriority = 'high';
     win.style.background = hero.c;
@@ -64,18 +77,15 @@
     const title = $('intro-title');
     const caption = $('intro-caption');
     const cue = $('intro-cue');
-    caption.textContent = `${all.length} pieces in ${collections.length} ${collections.length === 1 ? 'collection' : 'collections'}`;
+    caption.textContent = `${plural(collections.length, 'collection')}, ${total} images`;
     drive(intro, (p) => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      // Starting window: a portrait opening, about 30% of the width on desktop, 56% on a phone.
       const w0 = vw < 700 ? 0.56 : 0.3;
       const h0 = vw < 700 ? 0.5 : 0.56;
       const o = smooth(range(p, ...BEATS.open));
-      const ix = lerp((1 - w0) / 2 * vw, 0, o);
-      const it = lerp((1 - h0) / 2 * vh, 0, o);
-      win.style.setProperty('--ix', `${ix}px`);
-      win.style.setProperty('--it', `${it}px`);
+      win.style.setProperty('--ix', `${lerp((1 - w0) / 2 * vw, 0, o)}px`);
+      win.style.setProperty('--it', `${lerp((1 - h0) / 2 * vh, 0, o)}px`);
       win.style.setProperty('--ir', `${lerp(6, 0, o)}px`);
       win.style.setProperty('--shade', String(range(p, 0.5, 0.75)));
       img.style.transform = `scale(${lerp(1.35, 1, o)})`;
@@ -91,184 +101,228 @@
     intro.style.height = '100svh';
   }
 
-  const nav = $('index');
-  const main = $('collections');
-  if (!all.length) {
-    main.innerHTML = '<section class="empty"><h2>No images yet</h2><p>Add photos or PDF catalogues to the catalog folder and push to publish them here.</p></section>';
-  }
-
-  const sections = collections.map((c, i) => {
-    const id = slug(c.name, i);
-    if (collections.length > 1) {
-      const a = document.createElement('a');
-      a.href = `#${id}`;
-      a.innerHTML = `${c.name}<sup>${c.items.length}</sup>`;
-      nav.append(a);
-    }
-    const sec = document.createElement('section');
-    sec.className = 'collection';
-    sec.id = id;
-    sec.innerHTML = `<div class="collection-head"><h2></h2><span>${c.items.length} ${c.items.length === 1 ? 'piece' : 'pieces'}</span></div><div class="rows"></div>`;
-    sec.querySelector('h2').textContent = c.name;
-    main.append(sec);
-    return { c, sec, rows: sec.querySelector('.rows') };
-  });
-
-  const total = all.length;
-  $('foot-text').textContent = total ? `${total} images` : '';
-
-  // ---- Reel: one cover per collection slides past a focus line.
-  if (collections.length > 1) {
-    const reel = $('reel');
-    const track = $('reel-track');
-    reel.hidden = false;
-    reel.style.setProperty('--reel-h', `${100 + collections.length * 85}svh`);
-    $('reel-total').textContent = collections.length;
-    collections.forEach((c, i) => {
-      const cover = c.items.reduce((a, b) => (Math.abs(b.w / b.h - 0.75) < Math.abs(a.w / a.h - 0.75) ? b : a), c.items[0]);
-      const li = document.createElement('li');
-      li.className = 'reel-card';
-      li.innerHTML = `<a href="#${sections[i].sec.id}"><figure><div class="reel-frame"><img alt="" loading="lazy" decoding="async" sizes="(max-width: 767px) 68vw, 25vw"></div><figcaption><b></b><span>${c.items.length}</span></figcaption></figure></a>`;
-      const im = li.querySelector('img');
-      im.srcset = srcset(cover);
-      im.src = src(cover, 1280);
-      im.alt = c.name;
-      li.querySelector('.reel-frame').style.background = cover.c;
-      li.querySelector('b').textContent = c.name;
-      track.append(li);
-    });
-    const cards = [...track.children];
-    const imgs = cards.map((c) => c.querySelector('img'));
-    const bar = $('reel-bar');
-    const now = $('reel-now');
-    let shown = -1;
-    drive(reel, (p) => {
-      const vw = window.innerWidth;
-      const k = range(p, 0.06, 0.94);
-      const focus = vw < 768 ? 0.5 : 0.62;
-      // Travel until the last cover's centre reaches the focus line.
-      const lastCard = cards[cards.length - 1];
-      const travel = Math.max(0, lastCard.offsetLeft + lastCard.offsetWidth / 2 - vw * focus);
-      track.style.transform = `translate3d(${-k * travel}px, 0, 0)`;
-      const rects = cards.map((c) => c.getBoundingClientRect());
-      let best = Infinity;
-      let nearest = 0;
-      rects.forEach((r, i) => {
-        const off = (r.left + r.width / 2 - vw * focus) / vw;
-        const a = clamp(Math.abs(off) * 1.6);
-        cards[i].style.opacity = String(1 - a * 0.5);
-        cards[i].style.transform = `scale(${1 - a * 0.06})`;
-        if (!reduced) imgs[i].style.transform = `translate3d(${off * -50}px, 0, 0) scale(1.15)`;
-        if (Math.abs(off) < best) { best = Math.abs(off); nearest = i; }
-      });
-      bar.style.transform = `scaleX(${k})`;
-      if (nearest !== shown) { shown = nearest; now.textContent = String(nearest + 1); }
-    });
-  }
-
-  // Justified rows that keep every image's proportions.
-  function layout() {
-    const vw = window.innerWidth;
-    const target = vw < 600 ? 190 : vw < 1100 ? 280 : 360;
-    const gap = 6;
-    for (const { c, rows } of sections) {
-      const width = rows.clientWidth;
-      const frag = document.createDocumentFragment();
-      let row = [];
-      let ratio = 0;
-      const flush = (last) => {
-        if (!row.length) return;
-        const h = last ? Math.min(target, (width - gap * (row.length - 1)) / ratio)
-                       : (width - gap * (row.length - 1)) / ratio;
-        const el = document.createElement('div');
-        el.className = 'row';
-        for (const it of row) {
-          const w = h * (it.w / it.h);
-          el.append(tile(it, w, h));
-        }
-        frag.append(el);
-        row = []; ratio = 0;
-      };
-      for (const it of c.items) {
-        row.push(it);
-        ratio += it.w / it.h;
-        if ((width - gap * (row.length - 1)) / ratio <= target) flush(false);
-      }
-      flush(true);
-      rows.replaceChildren(frag);
-    }
-  }
-
+  // ---- Lazy images: load the srcset as a tile nears the viewport.
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
-      const img = e.target;
-      img.srcset = img.dataset.srcset;
-      io.unobserve(img);
+      e.target.srcset = e.target.dataset.srcset;
+      io.unobserve(e.target);
     }
-  }, { rootMargin: '600px 0px' }) : null;
-
-  function tile(it, w, h) {
-    const b = document.createElement('button');
-    b.className = 'tile';
-    b.style.width = `${w}px`;
-    b.style.height = `${h}px`;
-    b.style.background = it.c;
-    b.setAttribute('aria-label', `Open image ${all.indexOf(it) + 1} of ${total}`);
-    const img = document.createElement('img');
-    img.alt = '';
-    img.sizes = `${Math.ceil(w)}px`;
+  }, { rootMargin: '700px 0px' }) : null;
+  const lazy = (img, it) => {
     img.decoding = 'async';
     img.onload = () => img.classList.add('loaded');
     if (io) { img.dataset.srcset = srcset(it); io.observe(img); } else img.srcset = srcset(it);
-    b.append(img);
-    b.addEventListener('click', () => open(all.indexOf(it), b));
+  };
+
+  // ---- Overview: categories, each a grid of collection covers.
+  const overview = $('overview');
+  const barNav = $('bar-nav');
+  if (!collections.length) {
+    overview.innerHTML = '<section class="empty"><h2>No images yet</h2><p>Run the import script and push to publish the catalogue here.</p></section>';
+  }
+  categories.forEach((cat, ci) => {
+    const sec = document.createElement('section');
+    sec.className = 'cat';
+    sec.id = `cat-${cat.slug}`;
+    const count = cat.collections.reduce((n, c) => n + c.items.length, 0);
+    sec.innerHTML = `<header class="cat-head"><span class="cat-no">${String(ci + 1).padStart(2, '0')}</span><h2></h2><p>${plural(cat.collections.length, 'collection')} · ${count} images</p></header><ul class="cards"></ul>`;
+    sec.querySelector('h2').textContent = cat.name;
+    const ul = sec.querySelector('.cards');
+    for (const c of cat.collections) {
+      const li = document.createElement('li');
+      li.innerHTML = `<a class="card" href="#/${c.slug}"><div class="card-frame"><img alt="" sizes="(max-width: 600px) 92vw, (max-width: 1100px) 46vw, 30vw"></div><div class="card-text"><b></b><span>${c.items.length}${c.video ? ' · film' : ''}</span></div></a>`;
+      li.querySelector('b').textContent = c.name;
+      li.querySelector('.card-frame').style.background = c.cover.c;
+      lazy(li.querySelector('img'), c.cover);
+      ul.append(li);
+    }
+    overview.append(sec);
+    const b = document.createElement('button');
+    b.textContent = cat.name;
+    b.addEventListener('click', () => {
+      if (route().slug) {
+        history.pushState(null, '', '#/');
+        lastSlug = null;
+        go();
+        requestAnimationFrame(() => scrollToEl(sec, true));
+      } else scrollToEl(sec);
+    });
+    barNav.append(b);
+  });
+
+  // ---- Justified rows that keep every image's proportions.
+  function justify(rows, list, onOpen) {
+    const vw = window.innerWidth;
+    const target = vw < 600 ? 200 : vw < 1100 ? 290 : 380;
+    const gap = 6;
+    const width = rows.clientWidth;
+    const frag = document.createDocumentFragment();
+    let row = [];
+    let ratio = 0;
+    const flush = (last) => {
+      if (!row.length) return;
+      const h = last ? Math.min(target, (width - gap * (row.length - 1)) / ratio) : (width - gap * (row.length - 1)) / ratio;
+      const el = document.createElement('div');
+      el.className = 'row';
+      for (const it of row) el.append(tile(it, h * (it.w / it.h), h, list.indexOf(it), onOpen));
+      frag.append(el);
+      row = []; ratio = 0;
+    };
+    for (const it of list) {
+      row.push(it);
+      ratio += it.w / it.h;
+      if ((width - gap * (row.length - 1)) / ratio <= target) flush(false);
+    }
+    flush(true);
+    rows.replaceChildren(frag);
+  }
+  function tile(it, w, h, i, onOpen) {
+    const b = document.createElement('button');
+    b.className = `tile${it.film ? ' tile-film' : ''}`;
+    b.style.width = `${w}px`;
+    b.style.height = `${h}px`;
+    b.style.background = it.c;
+    b.setAttribute('aria-label', it.film ? 'Play film' : `Open image ${i + 1}`);
+    if (it.film) {
+      const v = document.createElement('video');
+      Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: !reduced, preload: 'metadata' });
+      v.poster = src(it, 1080);
+      v.src = it.src;
+      b.append(v);
+      const tag = document.createElement('span');
+      tag.className = 'film-tag';
+      tag.textContent = 'Film';
+      b.append(tag);
+    } else {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.sizes = `${Math.ceil(w)}px`;
+      lazy(img, it);
+      b.append(img);
+    }
+    b.addEventListener('click', () => onOpen(i, b));
     return b;
   }
 
-  layout();
+  // ---- Collection page.
+  const home = $('home');
+  const detail = $('detail');
+  let current = null;
+  function renderDetail(c) {
+    const i = collections.indexOf(c);
+    const prev = collections[(i - 1 + collections.length) % collections.length];
+    const next = collections[(i + 1) % collections.length];
+    detail.innerHTML = `
+      <header class="detail-head">
+        <p class="eyebrow"><span></span> · ${String(i + 1).padStart(2, '0')} / ${collections.length}</p>
+        <h1></h1>
+        <p class="detail-meta">${plural(c.items.length, 'image')}${c.video ? ' and a short film' : ''}</p>
+      </header>
+      <div class="rows"></div>
+      <nav class="pager" aria-label="More collections">
+        <a href="#/${prev.slug}" class="pager-link prev"><span>Previous</span><b></b></a>
+        <a href="#/" class="pager-all">All collections</a>
+        <a href="#/${next.slug}" class="pager-link next"><span>Next</span><b></b></a>
+      </nav>`;
+    detail.querySelector('.eyebrow span').textContent = c.category.name;
+    detail.querySelector('h1').textContent = c.name;
+    detail.querySelector('.prev b').textContent = prev.name;
+    detail.querySelector('.next b').textContent = next.name;
+    justify(detail.querySelector('.rows'), c.list, (k, from) => open(c.list, k, from));
+  }
+
+  // ---- Routing: #/ is the overview, #/<collection> a collection page.
+  const route = () => {
+    const m = location.hash.match(/^#\/([\w-]+)/);
+    return { slug: m && bySlug.has(m[1]) ? m[1] : null };
+  };
+  const bar = $('bar');
+  let lastSlug = null;
+  function go() {
+    if (!viewer.hidden) close();
+    const { slug } = route();
+    current = slug ? bySlug.get(slug) : null;
+    home.hidden = !!current;
+    detail.hidden = !current;
+    $('bar-back').hidden = !current;
+    barNav.hidden = !!current;
+    document.body.classList.toggle('on-detail', !!current);
+    if (current) {
+      renderDetail(current);
+      detail.classList.remove('enter'); void detail.offsetWidth; detail.classList.add('enter');
+      document.title = `${current.name} · ${site.title}`;
+      $('foot-text').textContent = `${current.name} · ${plural(current.items.length, 'image')}`;
+      scrollTop();
+      lastSlug = slug;
+    } else {
+      detail.replaceChildren();
+      document.title = site.title;
+      $('foot-text').textContent = total ? `${plural(collections.length, 'collection')} · ${total} images` : '';
+      const card = lastSlug && overview.querySelector(`a[href="#/${lastSlug}"]`);
+      if (card) requestAnimationFrame(() => scrollToEl(card.closest('li'), true));
+      else if (!location.hash.startsWith('#/')) scrollTop();
+      lastSlug = null;
+    }
+    lenis?.resize();
+    updateBar();
+  }
+  function updateBar() {
+    const solid = !!current || !hero || window.scrollY > intro.offsetHeight - window.innerHeight * 0.6;
+    bar.classList.toggle('show', solid);
+  }
+  window.addEventListener('scroll', updateBar, { passive: true });
+  window.addEventListener('hashchange', go);
+  $('foot-top').addEventListener('click', (e) => {
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(0, { duration: 1.6 }); else window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
   let rw = window.innerWidth;
   let t;
   window.addEventListener('resize', () => {
     clearTimeout(t);
-    t = setTimeout(() => { if (window.innerWidth !== rw) { rw = window.innerWidth; layout(); } }, 150);
+    t = setTimeout(() => {
+      if (window.innerWidth === rw) return;
+      rw = window.innerWidth;
+      if (current) justify(detail.querySelector('.rows'), current.list, (k, from) => open(current.list, k, from));
+    }, 150);
   });
 
-  // Highlight the collection in view.
-  if (sections.length > 1 && 'IntersectionObserver' in window) {
-    const links = [...nav.querySelectorAll('a')];
-    const so = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        links.forEach((l) => l.setAttribute('aria-current', String(l.hash === `#${e.target.id}`)));
-        const on = nav.querySelector('[aria-current="true"]');
-        if (on) nav.scrollTo({ left: on.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth' });
-      }
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    sections.forEach((s) => so.observe(s.sec));
-  }
-
-  // Viewer
+  // ---- Viewer
   const viewer = $('viewer');
   const vimg = $('viewer-img');
+  const vvid = $('viewer-video');
+  let list = [];
   let cur = 0;
   let opener = null;
 
   function show(i) {
-    cur = (i + total) % total;
-    const it = all[cur];
-    vimg.classList.add('swap');
-    const next = new Image();
-    next.src = src(it, Math.min(2200, window.innerWidth * (window.devicePixelRatio || 1)));
-    next.decode?.().catch(() => {}).finally(() => {
-      vimg.src = next.src;
-      vimg.classList.remove('swap');
-    }) ?? (vimg.src = next.src);
-    $('viewer-count').textContent = `${cur + 1} / ${total}`;
+    cur = (i + list.length) % list.length;
+    const it = list[cur];
+    $('viewer-count').textContent = `${cur + 1} / ${list.length}`;
+    if (it.film) {
+      vimg.hidden = true;
+      vvid.hidden = false;
+      vvid.poster = src(it, 1080);
+      vvid.src = it.src;
+      vvid.play().catch(() => {});
+    } else {
+      vvid.pause();
+      vvid.hidden = true;
+      vvid.removeAttribute('src');
+      vimg.hidden = false;
+      vimg.classList.add('swap');
+      const next = new Image();
+      next.src = src(it, Math.min(1920, window.innerWidth * (window.devicePixelRatio || 1)));
+      const done = () => { vimg.src = next.src; vimg.classList.remove('swap'); };
+      next.decode ? next.decode().catch(() => {}).finally(done) : done();
+    }
     // Warm the neighbours.
-    [cur + 1, cur - 1].forEach((n) => { new Image().src = src(all[(n + total) % total], 1280); });
+    [cur + 1, cur - 1].forEach((n) => { const nb = list[(n + list.length) % list.length]; if (!nb.film) new Image().src = src(nb, 1080); });
   }
-  function open(i, from) {
+  function open(l, i, from) {
+    list = l;
     opener = from;
     viewer.hidden = false;
     document.body.classList.add('locked');
@@ -281,12 +335,14 @@
     document.body.classList.remove('locked');
     lenis?.start();
     vimg.removeAttribute('src');
+    vvid.pause();
+    vvid.removeAttribute('src');
     opener?.focus({ preventScroll: true });
   }
   $('viewer-close').onclick = close;
   $('viewer-prev').onclick = () => show(cur - 1);
   $('viewer-next').onclick = () => show(cur + 1);
-  $('viewer-stage').addEventListener('click', (e) => { if (e.target !== vimg) close(); });
+  $('viewer-stage').addEventListener('click', (e) => { if (e.target !== vimg && e.target !== vvid) close(); });
   document.addEventListener('keydown', (e) => {
     if (viewer.hidden) return;
     if (e.key === 'Escape') close();
@@ -308,4 +364,6 @@
     if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
     sx = null;
   });
+
+  go();
 })();
